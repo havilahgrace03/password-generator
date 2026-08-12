@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Password Generator & Strength Checker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0 20px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            padding: 12px;
+            background: #f1f3f5;
+            border-radius: 6px;
+        }
+
+        .password-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .password-row input {
+            flex: 1;
+            padding: 13px;
+            font-size: 16px;
+            border: 1px solid #bbb;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 13px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .generate {
+            width: 100%;
+            background: #222;
+            color: white;
+            font-size: 16px;
+        }
+
+        .generate:hover {
+            background: #444;
+        }
+
+        .copy,
+        .show {
+            background: #ddd;
+        }
+
+        .strength-bar-container {
+            width: 100%;
+            height: 15px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        #strengthBar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        #strengthText {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .rules {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rules li {
+            padding: 10px;
+            margin: 6px 0;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+
+        .valid {
+            color: green;
+        }
+
+        .invalid {
+            color: red;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .password-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Password Generator & Strength Checker</h1>
+
+    <p class="subtitle">
+        Generate strong passwords and check password strength
+    </p>
+
+
+    <!-- GENERATOR -->
+
+    <div class="card">
+
+        <h2>Password Generator</h2>
+
+        <label>
+            Password Length:
+            <strong id="lengthValue">12</strong>
+        </label>
+
+        <input
+            type="range"
+            id="length"
+            min="8"
+            max="32"
+            value="12"
+        >
+
+        <div class="options">
+
+            <label class="option">
+                <input type="checkbox" id="uppercase" checked>
+                Uppercase (A-Z)
+            </label>
+
+            <label class="option">
+                <input type="checkbox" id="lowercase" checked>
+                Lowercase (a-z)
+            </label>
+
+            <label class="option">
+                <input type="checkbox" id="numbers" checked>
+                Numbers (0-9)
+            </label>
+
+            <label class="option">
+                <input type="checkbox" id="symbols" checked>
+                Special Characters
+            </label>
+
+        </div>
+
+
+        <div class="password-row">
+
+            <input
+                type="text"
+                id="generatedPassword"
+                placeholder="Generated password"
+                readonly
+            >
+
+            <button class="copy" id="copyButton">
+                Copy
+            </button>
+
+        </div>
+
+
+        <button class="generate" id="generateButton">
+            Generate Password
+        </button>
+
+    </div>
+
+
+
+    <!-- STRENGTH CHECKER -->
+
+    <div class="card">
+
+        <h2>Password Strength Checker</h2>
+
+        <div class="password-row">
+
+            <input
+                type="password"
+                id="passwordInput"
+                placeholder="Enter your password"
+            >
+
+            <button class="show" id="toggleButton">
+                Show
+            </button>
+
+        </div>
+
+
+        <div class="strength-bar-container">
+
+            <div id="strengthBar"></div>
+
+        </div>
+
+        <p id="strengthText">
+            Strength: Not Checked
+        </p>
+
+
+        <h3>Security Rules</h3>
+
+        <ul class="rules">
+
+            <li id="ruleLength">
+                ✗ At least 8 characters
+            </li>
+
+            <li id="ruleUppercase">
+                ✗ Contains uppercase letter
+            </li>
+
+            <li id="ruleLowercase">
+                ✗ Contains lowercase letter
+            </li>
+
+            <li id="ruleNumber">
+                ✗ Contains number
+            </li>
+
+            <li id="ruleSymbol">
+                ✗ Contains special character
+            </li>
+
+            <li id="ruleRepeat">
+                ✗ No excessive repeated characters
+            </li>
+
+            <li id="ruleSequence">
+                ✗ No simple sequential pattern
+            </li>
+
+            <li id="ruleCommon">
+                ✗ Not a common password
+            </li>
+
+        </ul>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+    // ==========================
+    // GET HTML ELEMENTS
+    // ==========================
+
+    const lengthSlider =
+        document.getElementById("length");
+
+    const lengthValue =
+        document.getElementById("lengthValue");
+
+    const uppercase =
+        document.getElementById("uppercase");
+
+    const lowercase =
+        document.getElementById("lowercase");
+
+    const numbers =
+        document.getElementById("numbers");
+
+    const symbols =
+        document.getElementById("symbols");
+
+    const generatedPassword =
+        document.getElementById("generatedPassword");
+
+    const generateButton =
+        document.getElementById("generateButton");
+
+    const copyButton =
+        document.getElementById("copyButton");
+
+    const passwordInput =
+        document.getElementById("passwordInput");
+
+    const toggleButton =
+        document.getElementById("toggleButton");
+
+    const strengthBar =
+        document.getElementById("strengthBar");
+
+    const strengthText =
+        document.getElementById("strengthText");
+
+
+    // ==========================
+    // CHARACTER SETS
+    // ==========================
+
+    const upperChars =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    const lowerChars =
+        "abcdefghijklmnopqrstuvwxyz";
+
+    const numberChars =
+        "0123456789";
+
+    const specialChars =
+        "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+
+    // ==========================
+    // LENGTH SLIDER
+    // ==========================
+
+    lengthSlider.addEventListener("input", function () {
+
+        lengthValue.textContent =
+            lengthSlider.value;
+
+    });
+
+
+    // ==========================
+    // RANDOM CHARACTER
+    // ==========================
+
+    function randomCharacter(characters) {
+
+        const index =
+            Math.floor(
+                Math.random() * characters.length
+            );
+
+        return characters[index];
+    }
+
+
+    // ==========================
+    // SHUFFLE
+    // ==========================
+
+    function shuffle(password) {
+
+        const array =
+            password.split("");
+
+        for (
+            let i = array.length - 1;
+            i > 0;
+            i--
+        ) {
+
+            const j =
+                Math.floor(
+                    Math.random() * (i + 1)
+                );
+
+            const temp = array[i];
+
+            array[i] = array[j];
+
+            array[j] = temp;
+        }
+
+        return array.join("");
+    }
+
+
+    // ==========================
+    // GENERATE PASSWORD
+    // ==========================
+
+    function generatePassword() {
+
+        console.log("Generate button clicked");
+
+        const length =
+            parseInt(lengthSlider.value);
+
+        let pool = "";
+
+        let password = "";
+
+
+        // At least one character
+        // from each selected category
+
+        if (uppercase.checked) {
+
+            pool += upperChars;
+
+            password +=
+                randomCharacter(upperChars);
+        }
+
+        if (lowercase.checked) {
+
+            pool += lowerChars;
+
+            password +=
+                randomCharacter(lowerChars);
+        }
+
+        if (numbers.checked) {
+
+            pool += numberChars;
+
+            password +=
+                randomCharacter(numberChars);
+        }
+
+        if (symbols.checked) {
+
+            pool += specialChars;
+
+            password +=
+                randomCharacter(specialChars);
+        }
+
+
+        // No character selected
+
+        if (pool === "") {
+
+            alert(
+                "Please select at least one character type."
+            );
+
+            return;
+        }
+
+
+        // Too many required characters
+
+        if (password.length > length) {
+
+            alert(
+                "Increase the password length."
+            );
+
+            return;
+        }
+
+
+        // Fill remaining characters
+
+        while (password.length < length) {
+
+            password +=
+                randomCharacter(pool);
+        }
+
+
+        // Shuffle
+
+        password =
+            shuffle(password);
+
+
+        // SHOW PASSWORD
+
+        generatedPassword.value =
+            password;
+
+
+        // Send to strength checker
+
+        passwordInput.value =
+            password;
+
+
+        // Check strength
+
+        checkStrength();
+
+
+        console.log(
+            "Generated:",
+            password
+        );
+    }
+
+
+    // ==========================
+    // GENERATE BUTTON
+    // ==========================
+
+    generateButton.addEventListener(
+        "click",
+        generatePassword
+    );
+
+
+    // ==========================
+    // COPY BUTTON
+    // ==========================
+
+    copyButton.addEventListener(
+        "click",
+        function () {
+
+            const password =
+                generatedPassword.value;
+
+            if (password === "") {
+
+                alert(
+                    "Generate a password first."
+                );
+
+                return;
+            }
+
+            navigator.clipboard
+                .writeText(password)
+                .then(function () {
+
+                    copyButton.textContent =
+                        "Copied!";
+
+                    setTimeout(function () {
+
+                        copyButton.textContent =
+                            "Copy";
+
+                    }, 1500);
+
+                })
+                .catch(function () {
+
+                    alert(
+                        "Copy failed. Please copy manually."
+                    );
+
+                });
+
+        }
+    );
+
+
+    // ==========================
+    // SHOW / HIDE
+    // ==========================
+
+    toggleButton.addEventListener(
+        "click",
+        function () {
+
+            if (
+                passwordInput.type ===
+                "password"
+            ) {
+
+                passwordInput.type =
+                    "text";
+
+                toggleButton.textContent =
+                    "Hide";
+
+            } else {
+
+                passwordInput.type =
+                    "password";
+
+                toggleButton.textContent =
+                    "Show";
+            }
+
+        }
+    );
+
+
+    // ==========================
+    // RULE FUNCTION
+    // ==========================
+
+    function setRule(id, passed) {
+
+        const element =
+            document.getElementById(id);
+
+        const originalText =
+            element.textContent.substring(2);
+
+        if (passed) {
+
+            element.textContent =
+                "✓ " + originalText;
+
+            element.classList.add("valid");
+
+            element.classList.remove(
+                "invalid"
+            );
+
+        } else {
+
+            element.textContent =
+                "✗ " + originalText;
+
+            element.classList.add("invalid");
+
+            element.classList.remove(
+                "valid"
+            );
+        }
+    }
+
+
+    // ==========================
+    // SEQUENCE CHECK
+    // ==========================
+
+    function hasSequence(password) {
+
+        const sequences = [
+
+            "123456",
+            "234567",
+            "345678",
+            "456789",
+
+            "abcdef",
+            "bcdefg",
+            "cdefgh",
+
+            "qwerty"
+
+        ];
+
+        const value =
+            password.toLowerCase();
+
+        for (
+            let sequence of sequences
+        ) {
+
+            if (
+                value.includes(sequence)
+            ) {
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    // ==========================
+    // COMMON PASSWORD CHECK
+    // ==========================
+
+    function isCommonPassword(password) {
+
+        const common = [
+
+            "password",
+            "password123",
+            "123456",
+            "12345678",
+            "qwerty",
+            "admin",
+            "welcome",
+            "letmein",
+            "abc123"
+
+        ];
+
+        return common.includes(
+            password.toLowerCase()
+        );
+    }
+
+
+    // ==========================
+    // STRENGTH CHECKER
+    // ==========================
+
+    function checkStrength() {
+
+        const password =
+            passwordInput.value;
+
+
+        if (password.length === 0) {
+
+            strengthText.textContent =
+                "Strength: Not Checked";
+
+            strengthBar.style.width =
+                "0%";
+
+            return;
+        }
+
+
+        let score = 0;
+
+
+        // Length
+
+        const lengthOK =
+            password.length >= 8;
+
+        setRule(
+            "ruleLength",
+            lengthOK
+        );
+
+        if (lengthOK)
+            score++;
+
+
+        // Uppercase
+
+        const upperOK =
+            /[A-Z]/.test(password);
+
+        setRule(
+            "ruleUppercase",
+            upperOK
+        );
+
+        if (upperOK)
+            score++;
+
+
+        // Lowercase
+
+        const lowerOK =
+            /[a-z]/.test(password);
+
+        setRule(
+            "ruleLowercase",
+            lowerOK
+        );
+
+        if (lowerOK)
+            score++;
+
+
+        // Number
+
+        const numberOK =
+            /[0-9]/.test(password);
+
+        setRule(
+            "ruleNumber",
+            numberOK
+        );
+
+        if (numberOK)
+            score++;
+
+
+        // Special
+
+        const specialOK =
+            /[^A-Za-z0-9]/.test(password);
+
+        setRule(
+            "ruleSymbol",
+            specialOK
+        );
+
+        if (specialOK)
+            score++;
+
+
+        // Repetition
+
+        const repeatOK =
+            !/(.)\1\1/.test(password);
+
+        setRule(
+            "ruleRepeat",
+            repeatOK
+        );
+
+        if (repeatOK)
+            score++;
+
+
+        // Sequence
+
+        const sequenceOK =
+            !hasSequence(password);
+
+        setRule(
+            "ruleSequence",
+            sequenceOK
+        );
+
+        if (sequenceOK)
+            score++;
+
+
+        // Common password
+
+        const commonOK =
+            !isCommonPassword(password);
+
+        setRule(
+            "ruleCommon",
+            commonOK
+        );
+
+        if (commonOK)
+            score++;
+
+
+        // ==========================
+        // FINAL STRENGTH
+        // ==========================
+
+        let strength;
+        let percentage;
+
+
+        if (score <= 2) {
+
+            strength = "Weak";
+            percentage = 25;
+
+        } else if (score <= 4) {
+
+            strength = "Medium";
+            percentage = 50;
+
+        } else if (score <= 6) {
+
+            strength = "Strong";
+            percentage = 75;
+
+        } else {
+
+            strength = "Very Strong";
+            percentage = 100;
+        }
+
+
+        strengthText.textContent =
+            "Strength: " +
+            strength +
+            " (" +
+            score +
+            "/8 rules)";
+
+
+        strengthBar.style.width =
+            percentage + "%";
+    }
+
+
+    // ==========================
+    // CHECK WHILE TYPING
+    // ==========================
+
+    passwordInput.addEventListener(
+        "input",
+        checkStrength
+    );
+
+
+    // ==========================
+    // INITIAL PASSWORD
+    // ==========================
+
+    generatePassword();
+
+</script>
+
+</body>
+</html>
